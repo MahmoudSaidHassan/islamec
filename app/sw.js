@@ -1,6 +1,6 @@
 // Service worker for the PWA path (Safari on the iPhone, Chrome install). Not used inside Electron.
 // Cache-first for everything the app ships; VERSION and PRECACHE are rewritten by scripts/stamp-version.mjs.
-const VERSION = '0.1.1';
+const VERSION = '0.1.2';
 const CACHE = `alwird-${VERSION}`;
 const PRECACHE = [
   // @precache-start

@@ -1,0 +1,62 @@
+/* Design tokens. Light is the default; dark follows the system unless data-theme forces a choice. */
+:root {
+  --bg: #f6f3ec;
+  --surface: #ffffff;
+  --surface-2: #f1ede4;
+  --text: #1f2a24;
+  --muted: #66716b;
+  --accent: #0f5132;
+  --accent-contrast: #ffffff;
+  --accent-soft: #e4efe8;
+  --border: #e2ddd2;
+  --danger: #b4232c;
+  --shadow: 0 1px 3px rgba(20, 30, 25, 0.06);
+  --radius: 14px;
+  --quran-scale: 1;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121614;
+    --surface: #1b211d;
+    --surface-2: #232b26;
+    --text: #ece8df;
+    --muted: #a3ada6;
+    --accent: #86cfa6;
+    --accent-contrast: #0f1a14;
+    --accent-soft: #1f3328;
+    --border: #2b332e;
+    --danger: #f08a90;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #121614;
+  --surface: #1b211d;
+  --surface-2: #232b26;
+  --text: #ece8df;
+  --muted: #a3ada6;
+  --accent: #86cfa6;
+  --accent-contrast: #0f1a14;
+  --accent-soft: #1f3328;
+  --border: #2b332e;
+  --danger: #f08a90;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  color-scheme: dark;
+}
+
+@font-face {
+  font-family: 'KFGQPC HAFS';
+  src: url('../fonts/UthmanicHafs1Ver18.woff2') format('woff2');
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Noto Naskh Arabic';
+  src: url('../fonts/NotoNaskhArabic[wght].ttf') format('truetype');
+  font-weight: 400 700;
+  font-display: swap;
+}

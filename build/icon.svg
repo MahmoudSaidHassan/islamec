@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <rect x="0" y="0" width="1024" height="1024" rx="224" fill="#0f5132"/>
+  <!-- crescent -->
+  <path d="M640 180a330 330 0 1 0 190 590A270 270 0 1 1 640 180z" fill="#ffffff"/>
+  <!-- open book line -->
+  <path d="M250 790 Q 380 740 512 790 Q 644 740 774 790" fill="none" stroke="#ffffff" stroke-width="34" stroke-linecap="round"/>
+  <path d="M512 790 V 700" fill="none" stroke="#ffffff" stroke-width="22" stroke-linecap="round"/>
+</svg>

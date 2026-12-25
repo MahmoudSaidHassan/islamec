@@ -11,6 +11,15 @@ import { openSettings } from './settings-panel.js';
 
 export async function boot() {
   registerCards(allCards);
+  if (!platform.isElectron) {
+    // In the browser/PWA the version comes from the stamped version.json.
+    try {
+      const res = await fetch(new URL('./version.json', document.baseURI));
+      platform.version = res.ok ? (await res.json()).version ?? '' : '';
+    } catch {
+      /* keep empty */
+    }
+  }
   const storage = createStorage(platform.storageAdapter());
   const root = document.getElementById('app');
   const banner = ui.el('div', { id: 'banner' });

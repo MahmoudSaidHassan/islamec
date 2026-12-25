@@ -78,6 +78,6 @@ GitHub Actions يبني `.dmg` للماك و`.exe` للويندوز وينشره
 ## المصادر والحقوق
 
 - الأحاديث وشروحها: [موسوعة الأحاديث النبوية](https://hadeethenc.com) (hadeethenc.com)
-- نص المصحف: [Quran.com API](https://api-docs.quran.com) — خط KFGQPC Uthmanic Script HAFS من مجمع الملك فهد
+- نص المصحف: [Quran.com API](https://api-docs.quran.com) — خط Amiri Quran (SIL OFL 1.1)
 - الأدعية: [حصن المسلم](https://www.hisnmuslim.com)
 - خط الواجهة: Noto Naskh Arabic (SIL OFL 1.1)

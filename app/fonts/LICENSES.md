@@ -1,7 +1,8 @@
 # Fonts
 
-- **KFGQPC Uthmanic Script HAFS** (`UthmanicHafs1Ver18.woff2`) — King Fahd Glorious Qur'an Printing Complex, Madinah.
-  Distributed free of charge for displaying the Qur'anic text; obtained from the Quran.com front-end repository
-  (https://github.com/quran/quran.com-frontend-next, `public/fonts/quran/hafs/uthmanic_hafs/`).
+- **Amiri Quran** (`AmiriQuran-Regular.ttf`) — Khaled Hosny / the Amiri project, SIL Open Font License 1.1
+  (https://github.com/google/fonts/tree/main/ofl/amiriquran). Used for the mushaf text: it renders the
+  Uthmani marks of the Quran.com `text_uthmani` data correctly in Chromium (the KFGQPC HAFS web font drew
+  the small high rounded zero, U+06DF, as a large inline circle).
 - **Noto Naskh Arabic** (`NotoNaskhArabic[wght].ttf`) — Google / Noto project, SIL Open Font License 1.1
   (https://github.com/google/fonts/tree/main/ofl/notonaskharabic).

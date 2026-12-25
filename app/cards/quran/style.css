@@ -12,8 +12,8 @@
   flex-direction: column;
 }
 .page .ayat {
-  font-family: 'KFGQPC HAFS', 'Amiri Quran', 'Noto Naskh Arabic', serif;
-  font-size: calc(1.55rem * var(--quran-scale));
+  font-family: 'Amiri Quran', 'Noto Naskh Arabic', serif;
+  font-size: calc(1.65rem * var(--quran-scale));
   line-height: 2.1;
   text-align: justify;
   text-align-last: right;
@@ -31,7 +31,7 @@
   background: var(--surface);
 }
 .page .basmala {
-  font-family: 'KFGQPC HAFS', 'Amiri Quran', 'Noto Naskh Arabic', serif;
+  font-family: 'Amiri Quran', 'Noto Naskh Arabic', serif;
   text-align: center;
   font-size: calc(1.4rem * var(--quran-scale));
   margin: 4px 0 8px;

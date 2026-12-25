@@ -24,6 +24,8 @@ const SMOKE = process.argv.includes('--smoke');
 // `electron . --selftest`: exercise close→hide, tray, storage file, settings reload and the alarm path
 // against a throw-away userData directory; prints SELFTEST OK/FAIL and exits. Works packaged too.
 const SELFTEST = process.argv.includes('--selftest');
+// `electron . --capture=<dir>`: render the main screen (light + dark) and the settings dialog to PNG files, then exit.
+const CAPTURE_DIR = (process.argv.find((a) => a.startsWith('--capture=')) ?? '').slice('--capture='.length) || null;
 const REAL_USER_DATA = app.getPath('userData');
 if (SELFTEST) app.setPath('userData', path.join(os.tmpdir(), `alwird-selftest-${process.pid}`));
 
@@ -110,6 +112,7 @@ function createWindow({ show }) {
     return { action: 'deny' };
   });
   if (SMOKE) attachSmokeCheck(win);
+  if (CAPTURE_DIR) attachCapture(win);
   win.loadURL(`${APP_ORIGIN}/index.html`);
   return win;
 }
@@ -326,6 +329,33 @@ async function runSelfTest() {
   await fs.rm(app.getPath('userData'), { recursive: true, force: true }).catch(() => {});
   quitting = true;
   app.exit(failed.length ? 1 : 0);
+}
+
+// ---------- screenshots ----------
+function attachCapture(window) {
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  window.webContents.on('did-finish-load', async () => {
+    try {
+      await fs.mkdir(CAPTURE_DIR, { recursive: true });
+      await sleep(1800);
+      const shot = async (name) => fs.writeFile(path.join(CAPTURE_DIR, `${name}.png`), (await window.webContents.capturePage()).toPNG());
+      await shot('1-main-light');
+      await window.webContents.executeJavaScript(`document.documentElement.dataset.theme = 'dark'`);
+      await sleep(400);
+      await shot('2-main-dark');
+      await window.webContents.executeJavaScript(`document.documentElement.dataset.theme = 'light'; document.querySelector('#card-quran').scrollIntoView({ block: 'start' })`);
+      await sleep(400);
+      await shot('3-quran');
+      await window.webContents.executeJavaScript(`window.scrollTo(0, 0); document.querySelector('#header-actions button[title="الإعدادات"]').click()`);
+      await sleep(600);
+      await shot('4-settings');
+      console.log(`CAPTURE OK ${CAPTURE_DIR}`);
+      app.exit(0);
+    } catch (err) {
+      console.log(`CAPTURE FAIL ${err?.stack ?? err}`);
+      app.exit(1);
+    }
+  });
 }
 
 // ---------- lifecycle ----------

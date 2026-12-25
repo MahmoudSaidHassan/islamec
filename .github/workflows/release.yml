@@ -22,15 +22,38 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      - name: Build and publish (macOS x64 dmg)
+      - name: Build macOS x64 dmg
         if: runner.os == 'macOS'
-        run: npx electron-builder --mac --x64 --publish always
+        run: npx electron-builder --mac --x64 --publish never
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-      - name: Build and publish (Windows x64 nsis)
+      - name: Build Windows x64 installer
         if: runner.os == 'Windows'
-        run: npx electron-builder --win --x64 --publish always
+        run: npx electron-builder --win --x64 --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-${{ runner.os }}
+          path: |
+            dist/*.dmg
+            dist/*.exe
+          if-no-files-found: error
+
+  # One job creates the release, so the two builders never race to create duplicates.
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Create the GitHub release with both installers
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -la dist
+          gh release create "${{ github.ref_name }}" dist/*.dmg dist/*.exe \
+            --repo "${{ github.repository }}" \
+            --title "الورد اليومي ${{ github.ref_name }}" \
+            --notes "ماك: افتح ملف .dmg واسحب التطبيق إلى Applications، ثم أول مرة كليك يمين → Open. ويندوز: شغّل ملف Setup.exe، وفي SmartScreen اضغط More info → Run anyway." \
+            --latest

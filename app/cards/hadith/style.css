@@ -1,0 +1,8 @@
+.hadith-text { margin: 0 0 6px; font-size: 1.25rem; line-height: 2; }
+.hadith-meta { margin: 0; font-size: 0.95rem; }
+.hadith-explanation { margin: 0; }
+.hadith-hints { margin: 0; padding-inline-start: 22px; }
+.hadith-words { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; }
+.hadith-words dt { font-weight: 700; color: var(--accent); }
+.hadith-words dd { margin: 0; }
+.hadith-reference { font-size: 0.9rem; white-space: pre-line; }

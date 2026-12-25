@@ -1,6 +1,6 @@
 {
   "name": "alwird",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "الورد اليومي — برنامج شخصي: حديث اليوم وشرحه، صفحتان من المصحف، وأدعية اليوم",
   "private": true,
   "type": "module",

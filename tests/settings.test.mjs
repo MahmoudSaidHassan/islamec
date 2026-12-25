@@ -42,3 +42,30 @@ test('card entries are normalised to {id, enabled:boolean}', () => {
   assert.deepEqual(s.cards[0], { id: 'quran', enabled: true });
   assert.deepEqual(s.cards[1], { id: 'duas', enabled: false });
 });
+
+test('duplicate card ids keep the first entry', () => {
+  const s = withDefaults({ cards: [{ id: 'quran', enabled: false }, { id: 'quran', enabled: true }] });
+  assert.deepEqual(s.cards.filter((c) => c.id === 'quran'), [{ id: 'quran', enabled: false }]);
+});
+
+test('invalid quranFontScale falls back to 1 and valid values are clamped to 0.8–1.6', () => {
+  assert.equal(withDefaults({ quranFontScale: 'big' }).quranFontScale, 1);
+  assert.equal(withDefaults({ quranFontScale: NaN }).quranFontScale, 1);
+  assert.equal(withDefaults({ quranFontScale: 1.3 }).quranFontScale, 1.3);
+  assert.equal(withDefaults({ quranFontScale: 5 }).quranFontScale, 1.6);
+  assert.equal(withDefaults({ quranFontScale: 0.1 }).quranFontScale, 0.8);
+});
+
+test('invalid alarm reverts to 07:00', () => {
+  assert.equal(withDefaults({ alarm: '25:99' }).alarm, '07:00');
+  assert.equal(withDefaults({ alarm: 7 }).alarm, '07:00');
+  assert.equal(withDefaults({ alarm: '06:30' }).alarm, '06:30');
+});
+
+test('theme and booleans are coerced to valid values', () => {
+  assert.equal(withDefaults({ theme: 'purple' }).theme, 'system');
+  assert.equal(withDefaults({ theme: 'dark' }).theme, 'dark');
+  assert.equal(withDefaults({ alarmEnabled: 0 }).alarmEnabled, false);
+  assert.equal(withDefaults({ userName: '' }).userName, 'محمود');
+  assert.equal(withDefaults({ userName: 42 }).userName, 'محمود');
+});

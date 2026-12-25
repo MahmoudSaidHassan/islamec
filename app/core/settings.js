@@ -1,5 +1,9 @@
 // User settings: defaults and normalisation. Anything read from storage goes through withDefaults()
 // so a missing, partial or corrupted settings object can never break the app.
+import { parseAlarm } from './alarm.js';
+
+export const THEMES = ['system', 'light', 'dark'];
+export const FONT_SCALE = { min: 0.8, max: 1.6, step: 0.1 };
 
 export const DEFAULT_SETTINGS = {
   alarm: '07:00',
@@ -26,10 +30,40 @@ export function withDefaults(partial, defaultCards = DEFAULT_SETTINGS.cards) {
   const out = {};
   for (const [key, value] of Object.entries(DEFAULT_SETTINGS)) {
     if (key === 'cards') continue;
-    out[key] = src[key] !== undefined ? src[key] : value;
+    out[key] = src[key] !== undefined ? validate(key, src[key], value) : value;
   }
   out.cards = normaliseCards(src.cards, defaultCards);
   return out;
+}
+
+function validate(key, value, fallback) {
+  switch (key) {
+    case 'alarm':
+      try {
+        parseAlarm(value);
+        return value;
+      } catch {
+        return fallback;
+      }
+    case 'alarmEnabled':
+    case 'autoShow':
+    case 'openAtLogin':
+      return Boolean(value);
+    case 'theme':
+      return THEMES.includes(value) ? value : fallback;
+    case 'quranFontScale': {
+      const n = Number(value);
+      if (!Number.isFinite(n)) return fallback;
+      const clamped = Math.min(FONT_SCALE.max, Math.max(FONT_SCALE.min, n));
+      return Math.round(clamped * 10) / 10;
+    }
+    case 'userName': {
+      const name = typeof value === 'string' ? value.trim().slice(0, 40) : '';
+      return name || fallback;
+    }
+    default:
+      return value;
+  }
 }
 
 function normaliseCards(list, defaultCards) {

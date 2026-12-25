@@ -7,11 +7,24 @@ import { registerCards, getCards, orderCards } from './registry.js';
 import { loadJson } from './data.js';
 import * as ui from './ui.js';
 import { cards as allCards } from '../cards/index.js';
+import { openSettings } from './settings-panel.js';
 
 export async function boot() {
   registerCards(allCards);
   const storage = createStorage(platform.storageAdapter());
   const root = document.getElementById('app');
+  const banner = ui.el('div', { id: 'banner' });
+  let currentCtx = null;
+
+  const showUpdateBanner = ({ version, url }) => {
+    banner.replaceChildren(
+      ui.el('div', { class: 'update-banner' }, ui.el('span', { text: `فيه نسخة جديدة ${version}` }), ui.button('تحميل', () => platform.openExternal(url), { kind: 'primary' })),
+    );
+  };
+  platform.onUpdateAvailable(showUpdateBanner);
+  platform.onOpenSettings(() => currentCtx && openSettingsFor(currentCtx));
+
+  const openSettingsFor = (ctx) => openSettings(ctx, { onChange: () => render(), onShowUpdate: showUpdateBanner });
 
   async function render() {
     const registered = getCards();
@@ -25,15 +38,17 @@ export async function boot() {
     const ctx = {
       day: { index: dayIndex(now), key: dayKey(now), date: now, hijri: hijriString(now), gregorian: gregorianString(now) },
       settings,
+      cards: registered,
       storage,
       data: { loadJson },
       ui,
       platform,
       rerender: render,
     };
+    currentCtx = ctx;
 
     const main = ui.el('main', { id: 'cards' });
-    root.replaceChildren(header(ctx), main);
+    root.replaceChildren(banner, header(ctx, { onSettings: () => openSettingsFor(ctx), onToggleTheme: () => toggleTheme(ctx) }), main);
 
     for (const card of orderCards(registered, settings)) {
       if (card.styles) ui.ensureStylesheet(card.styles);
@@ -52,6 +67,13 @@ export async function boot() {
   await render();
 }
 
+async function toggleTheme(ctx) {
+  const dark = document.documentElement.dataset.theme === 'dark'
+    || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+  await ctx.storage.set('settings', withDefaults({ ...ctx.settings, theme: dark ? 'light' : 'dark' }, ctx.settings.cards));
+  ctx.rerender();
+}
+
 function applyTheme(settings) {
   const html = document.documentElement;
   if (settings.theme === 'system') html.removeAttribute('data-theme');
@@ -59,7 +81,7 @@ function applyTheme(settings) {
   html.style.setProperty('--quran-scale', String(settings.quranFontScale));
 }
 
-function header(ctx) {
+function header(ctx, { onSettings, onToggleTheme }) {
   return ui.el(
     'div',
     {},
@@ -67,7 +89,12 @@ function header(ctx) {
       'header',
       { class: 'header' },
       ui.el('div', { class: 'dates' }, ui.el('div', { class: 'hijri', text: ctx.day.hijri }), ui.el('div', { class: 'gregorian', text: ctx.day.gregorian })),
-      ui.el('div', { class: 'header-actions', id: 'header-actions' }),
+      ui.el(
+        'div',
+        { class: 'header-actions', id: 'header-actions' },
+        ui.button('◐', onToggleTheme, { kind: 'icon', title: 'الوضع الليلي/الفاتح' }),
+        ui.button('⚙', onSettings, { kind: 'icon', title: 'الإعدادات' }),
+      ),
     ),
     ui.el('h1', { class: 'greeting', text: greeting(ctx.day.date, ctx.settings.userName) }),
   );

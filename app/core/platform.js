@@ -20,6 +20,54 @@ export const platform = {
     return undefined;
   },
 
+  /** Save a text file: native dialog in Electron, download in the browser. */
+  saveFile(name, text) {
+    if (bridge?.saveFile) return bridge.saveFile(name, text);
+    const blob = new Blob([text], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    return Promise.resolve(true);
+  },
+
+  /** Pick a text file and return its content (null when cancelled). */
+  openFile() {
+    if (bridge?.openFile) return bridge.openFile();
+    return new Promise((resolve) => {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = '.json,application/json';
+      input.style.display = 'none';
+      input.addEventListener('change', () => {
+        const file = input.files?.[0];
+        input.remove();
+        if (!file) return resolve(null);
+        file.text().then(resolve, () => resolve(null));
+      });
+      document.body.append(input);
+      input.click();
+    });
+  },
+
+  /** Electron main reports a newer release; no-op in the browser. */
+  onUpdateAvailable(cb) {
+    bridge?.onUpdateAvailable?.(cb);
+  },
+
+  /** Ask main to check now → { version, url } | null; browser → null. */
+  checkForUpdate() {
+    return bridge?.checkForUpdate ? bridge.checkForUpdate() : Promise.resolve(null);
+  },
+
+  /** Tray «الإعدادات» asks the renderer to open the settings panel. */
+  onOpenSettings(cb) {
+    bridge?.onOpenSettings?.(cb);
+  },
+
   storageAdapter() {
     if (bridge?.storage) return bridgeAdapter(bridge.storage);
     try {

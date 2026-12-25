@@ -70,7 +70,7 @@ async function writeMainState(patch) {
 
 function applyLoginItem() {
   // In development the "app" would be the bare Electron binary; only register the packaged app.
-  if (SMOKE || !app.isPackaged) return;
+  if (SMOKE || SELFTEST || !app.isPackaged) return;
   try {
     app.setLoginItemSettings({ openAtLogin: settings.openAtLogin, openAsHidden: true, args: ['--hidden'] });
   } catch (err) {

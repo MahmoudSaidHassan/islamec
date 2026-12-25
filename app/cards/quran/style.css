@@ -1,0 +1,55 @@
+.quran-headline { margin: 0 0 12px; color: var(--muted); }
+
+.pages { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 900px) { .pages { grid-template-columns: 1fr; } }
+
+.page {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px 20px 10px;
+  display: flex;
+  flex-direction: column;
+}
+.page .ayat {
+  font-family: 'KFGQPC HAFS', 'Amiri Quran', 'Noto Naskh Arabic', serif;
+  font-size: calc(1.55rem * var(--quran-scale));
+  line-height: 2.1;
+  text-align: justify;
+  text-align-last: right;
+  margin: 0 0 6px;
+}
+.page .marker { color: var(--accent); font-size: 0.85em; }
+.page .surah-name {
+  margin: 10px 0 4px;
+  text-align: center;
+  color: var(--accent);
+  font-size: 1.05rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 4px 0;
+  background: var(--surface);
+}
+.page .basmala {
+  font-family: 'KFGQPC HAFS', 'Amiri Quran', 'Noto Naskh Arabic', serif;
+  text-align: center;
+  font-size: calc(1.4rem * var(--quran-scale));
+  margin: 4px 0 8px;
+}
+.page .page-no { margin-top: auto; text-align: center; color: var(--muted); font-size: 0.9rem; padding-top: 8px; }
+
+.quran-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 14px; }
+.quran-footer-main { display: flex; align-items: center; gap: 10px; }
+.quran-progress { flex: 1; }
+.quran-jump { display: inline-flex; align-items: center; gap: 4px; font-size: 0.95rem; }
+.jump-input {
+  width: 5.5ch;
+  font: inherit;
+  padding: 4px 6px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  text-align: center;
+}
+.jump-input.invalid { border-color: var(--danger); outline: 1px solid var(--danger); }

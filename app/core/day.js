@@ -62,3 +62,15 @@ export function gregorianString(date) {
 export function greeting(date, name) {
   return date.getHours() < 12 ? `صباح الخير يا ${name}` : `مساء الخير يا ${name}`;
 }
+
+/** Human label for a day offset relative to today: «اليوم», «أمس», «منذ 5 أيام», «غداً», «بعد 12 يوماً». */
+export function relativeDayLabel(offset) {
+  if (offset === 0) return 'اليوم';
+  if (offset === -1) return 'أمس';
+  if (offset === 1) return 'غداً';
+  if (offset === -2) return 'منذ يومين';
+  if (offset === 2) return 'بعد يومين';
+  const n = Math.abs(offset);
+  const unit = n >= 3 && n <= 10 ? 'أيام' : 'يوماً';
+  return offset < 0 ? `منذ ${n} ${unit}` : `بعد ${n} ${unit}`;
+}

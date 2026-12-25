@@ -19,16 +19,29 @@ export function el(tag, attrs = {}, ...children) {
   return node;
 }
 
-/** A card frame: returns { root, body }; `actions` go in the header, after the title. */
+/** A card frame: returns { root, body, actions }; `actions` is the header slot after the title. */
 export function card({ id, title, actions = [] }) {
   const body = el('div', { class: 'card-body' });
+  const actionsEl = el('div', { class: 'card-actions' }, ...actions);
   const root = el(
     'section',
     { class: 'card', id: `card-${id}` },
-    el('div', { class: 'card-head' }, el('h2', { class: 'card-title', text: title }), el('div', { class: 'card-actions' }, ...actions)),
+    el('div', { class: 'card-head' }, el('h2', { class: 'card-title', text: title }), actionsEl),
     body,
   );
-  return { root, body };
+  return { root, body, actions: actionsEl };
+}
+
+/**
+ * Day navigation for date-based cards: ‹ label › . `onChange(newOffset)` is called on each click.
+ * Returns the elements to drop into a card's `actions` slot.
+ */
+export function dayNav(offset, label, onChange) {
+  return [
+    button('›', () => onChange(offset + 1), { kind: 'icon', title: 'اليوم التالي' }),
+    el('span', { class: 'day-nav-label', text: label }),
+    button('‹', () => onChange(offset - 1), { kind: 'icon', title: 'اليوم السابق' }),
+  ];
 }
 
 export function collapsible(label, contentEl, { open = false } = {}) {

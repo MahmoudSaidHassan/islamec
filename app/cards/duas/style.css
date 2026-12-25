@@ -1,0 +1,6 @@
+.dua-list { list-style: none; margin: 0; padding: 0; }
+.dua { padding: 12px 0; border-bottom: 1px dashed var(--border); }
+.dua:last-child { border-bottom: 0; padding-bottom: 0; }
+.dua-text { margin: 0 0 4px; font-size: 1.15rem; line-height: 2; }
+.dua-meta { font-size: 0.9rem; }
+.day-nav-label { min-width: 2ch; text-align: center; }

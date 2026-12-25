@@ -25,3 +25,14 @@ test('greeting switches at noon', () => {
   assert.equal(greeting(new Date(2026, 0, 1, 8), 'محمود'), 'صباح الخير يا محمود');
   assert.equal(greeting(new Date(2026, 0, 1, 14), 'محمود'), 'مساء الخير يا محمود');
 });
+
+test('relativeDayLabel describes the offset in Arabic', async () => {
+  const { relativeDayLabel } = await import('../app/core/day.js');
+  assert.equal(relativeDayLabel(0), 'اليوم');
+  assert.equal(relativeDayLabel(-1), 'أمس');
+  assert.equal(relativeDayLabel(-2), 'منذ يومين');
+  assert.equal(relativeDayLabel(-5), 'منذ 5 أيام');
+  assert.equal(relativeDayLabel(1), 'غداً');
+  assert.equal(relativeDayLabel(2), 'بعد يومين');
+  assert.equal(relativeDayLabel(12), 'بعد 12 يوماً');
+});

@@ -41,7 +41,7 @@ export async function boot() {
       main.append(frame.root);
       try {
         await card.load?.(ctx);
-        await card.render(ctx, frame.body);
+        await card.render(ctx, frame.body, frame);
       } catch (err) {
         frame.body.append(ui.el('p', { class: 'error', text: 'تعذّر عرض هذه البطاقة.' }));
         console.error(`card ${card.id} failed`, err);

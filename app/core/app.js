@@ -8,6 +8,7 @@ import { loadJson } from './data.js';
 import * as ui from './ui.js';
 import { cards as allCards } from '../cards/index.js';
 import { openSettings } from './settings-panel.js';
+import { createDayWatcher } from './day-watch.js';
 
 export async function boot() {
   registerCards(allCards);
@@ -34,6 +35,13 @@ export async function boot() {
   platform.onOpenSettings(() => currentCtx && openSettingsFor(currentCtx));
 
   const openSettingsFor = (ctx) => openSettings(ctx, { onChange: () => render(), onShowUpdate: showUpdateBanner });
+
+  // A tray app stays open for weeks: redraw when the calendar day changes, when the window
+  // comes back (Electron) or the tab becomes visible again (PWA), and once a minute as a fallback.
+  const dayWatcher = createDayWatcher({ getKey: () => currentCtx?.day.key, onRollover: () => render() });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') dayWatcher.check(); });
+  platform.onShow(() => dayWatcher.check());
+  dayWatcher.start();
 
   async function render() {
     const registered = getCards();

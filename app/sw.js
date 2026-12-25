@@ -15,6 +15,7 @@ const PRECACHE = [
   'core/alarm.js',
   'core/app.js',
   'core/data.js',
+  'core/day-watch.js',
   'core/day.js',
   'core/platform.js',
   'core/pwa.js',

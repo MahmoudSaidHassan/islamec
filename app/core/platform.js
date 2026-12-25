@@ -63,6 +63,11 @@ export const platform = {
     return bridge?.checkForUpdate ? bridge.checkForUpdate() : Promise.resolve(null);
   },
 
+  /** Electron main tells the renderer the window just became visible (hidden tray apps live for days). */
+  onShow(cb) {
+    bridge?.onShow?.(cb);
+  },
+
   /** Tray «الإعدادات» asks the renderer to open the settings panel. */
   onOpenSettings(cb) {
     bridge?.onOpenSettings?.(cb);

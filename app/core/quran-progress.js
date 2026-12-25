@@ -8,6 +8,16 @@ export function initialState() {
   return { page: 1, khatmat: 0, lastDoneKey: null };
 }
 
+/** Repair whatever came out of storage or an imported backup: bad values fall back to a fresh state. */
+export function sanitizeState(raw) {
+  const base = initialState();
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return base;
+  const page = Number.isInteger(raw.page) && raw.page >= 1 && raw.page <= TOTAL_PAGES ? raw.page : base.page;
+  const khatmat = Number.isInteger(raw.khatmat) && raw.khatmat >= 0 ? raw.khatmat : base.khatmat;
+  const lastDoneKey = typeof raw.lastDoneKey === 'string' ? raw.lastDoneKey : null;
+  return { page, khatmat, lastDoneKey };
+}
+
 /** The page numbers to read now: the current page and the next one when it exists. */
 export function pagesToRead(state) {
   const pages = [];

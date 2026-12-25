@@ -1,16 +1,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
+import path from 'node:path';
 import { resolveAppPath } from '../electron/app-protocol.js';
 
 const appDir = fileURLToPath(new URL('../app/', import.meta.url));
 
 test('root maps to index.html', () => {
-  assert.match(resolveAppPath(appDir, 'app://islamec/'), /app\/index\.html$/);
+  assert.equal(resolveAppPath(appDir, 'app://islamec/'), path.join(appDir, 'index.html'));
 });
 
 test('nested file resolves', () => {
-  assert.match(resolveAppPath(appDir, 'app://islamec/index.html'), /app\/index\.html$/);
+  assert.equal(resolveAppPath(appDir, 'app://islamec/core/day.js'), path.join(appDir, 'core', 'day.js'));
 });
 
 test('traversal is rejected', () => {

@@ -47,3 +47,15 @@ test('progressPercent counts pages already read', () => {
   assert.equal(progressPercent(setPage(initialState(), 25)), 4);
   assert.equal(progressPercent(setPage(initialState(), 604)), 100);
 });
+
+test('sanitizeState repairs anything a backup or a corrupt file can throw at it (Review Focus 2)', async () => {
+  const { sanitizeState } = await import('../app/core/quran-progress.js');
+  assert.deepEqual(sanitizeState(undefined), { page: 1, khatmat: 0, lastDoneKey: null });
+  assert.deepEqual(sanitizeState(null), { page: 1, khatmat: 0, lastDoneKey: null });
+  assert.deepEqual(sanitizeState('garbage'), { page: 1, khatmat: 0, lastDoneKey: null });
+  assert.deepEqual(sanitizeState({ page: '7', khatmat: '2', lastDoneKey: 5 }), { page: 1, khatmat: 0, lastDoneKey: null });
+  for (const bad of [0, 605, 9999, -3, 1.5, NaN]) assert.equal(sanitizeState({ page: bad }).page, 1, `page ${bad}`);
+  assert.deepEqual(sanitizeState({ page: 604, khatmat: 3, lastDoneKey: '2026-12-25' }), { page: 604, khatmat: 3, lastDoneKey: '2026-12-25' });
+  assert.equal(sanitizeState({ page: 42, khatmat: -1 }).khatmat, 0);
+  assert.deepEqual(pagesToRead(sanitizeState({ page: '7' })), [1, 2]);
+});

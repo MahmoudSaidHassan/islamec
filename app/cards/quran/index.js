@@ -1,5 +1,5 @@
 // Card «ورد المصحف»: the next two pages of the mushaf, progress-based (a missed day waits).
-import { initialState, pagesToRead, markDone, setPage, progressPercent, TOTAL_PAGES } from '../../core/quran-progress.js';
+import { sanitizeState, pagesToRead, markDone, setPage, progressPercent, TOTAL_PAGES } from '../../core/quran-progress.js';
 import { groupBySurah, showBasmala, verseMarker } from './group.js';
 
 const BASMALA = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ';
@@ -18,7 +18,7 @@ export default {
   async render(ctx, el) {
     const { ui } = ctx;
     const store = ctx.storage.scope('quran');
-    let state = { ...initialState(), ...(await store.get('state', {})) };
+    let state = sanitizeState(await store.get('state', null));
     const save = () => store.set('state', state);
     const chapterName = (id) => quran.chapters[id - 1]?.name ?? '';
 

@@ -100,6 +100,11 @@ function createWindow({ show }) {
   });
   win.on('show', markShown);
   win.on('focus', markShown);
+  // Windows does not emit before-quit on logoff/shutdown; let the session end close us.
+  win.on('session-end', () => {
+    quitting = true;
+    app.quit();
+  });
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https?:\/\//.test(url)) shell.openExternal(url);
     return { action: 'deny' };
@@ -300,6 +305,15 @@ async function runSelfTest() {
     check('second tick the same day does nothing', notifyCount === before + 1);
     check('lastAlarmKey recorded for today', readMainState().lastAlarmKey === dayKey(new Date()));
 
+    // Review finding: changing the alarm time after today's alarm already fired must ring again today.
+    const laterAlarm = new Date(Date.now() - 30_000);
+    const alarm2 = `${String(laterAlarm.getHours()).padStart(2, '0')}:${String(laterAlarm.getMinutes()).padStart(2, '0')}`;
+    const beforeChange = notifyCount;
+    await storage.set('settings', JSON.stringify({ alarm: alarm2 === alarm ? '00:00' : alarm2, alarmEnabled: true, autoShow: true }));
+    win.hide();
+    await tick();
+    check('changing the alarm later the same day rings again', notifyCount === beforeChange + 1, `notifications=${notifyCount - beforeChange}`);
+
     const info = await runUpdateCheck();
     check('update check resolves without throwing', info === null || (info && typeof info.version === 'string'), JSON.stringify(info));
   } catch (err) {
@@ -320,7 +334,10 @@ app.whenReady().then(async () => {
   storage = openStorageFile(path.join(app.getPath('userData'), 'storage.json'));
   settings = readSettings();
   storage.onChange('settings', () => {
+    const previousAlarm = settings.alarm;
     settings = readSettings();
+    // A newly chosen time should ring today even if today's alarm already fired.
+    if (settings.alarm !== previousAlarm) writeMainState({ lastAlarmKey: null });
     applyLoginItem();
   });
   registerIpc();
